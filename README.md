@@ -73,7 +73,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1 -Build
 
 ### macOS
 
-請先備妥 Apple 命令列工具。系統缺少時可用 `xcode-select --install` 安裝。使用專案腳本準備 Go、Node.js 和 Wails v2，檢查後建置並啟動。
+在 Codex 無法讀取系統版本的 Mac 上，建置腳本會自動用 Go 與 macOS 內建工具封裝同一個應用程式。請先備妥 Apple 命令列工具。系統缺少時可用 `xcode-select --install` 安裝。使用專案腳本準備 Go、Node.js 和 Wails v2，檢查後建置並啟動。
 
 ```sh
 bash Start.sh --setup

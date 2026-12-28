@@ -87,6 +87,11 @@ xcrun --find clang >/dev/null 2>&1 && xcrun --sdk macosx --show-sdk-path >/dev/n
 }
 echo "$(go version)　Node.js $(node -v)　npm $(npm -v)　Wails $("$wails_cli" version | head -1)"
 if [[ "$mode" == --setup || "$mode" == --check ]]; then exit 0; fi
+# Codex 的工作區可能只能讀取家目錄中的編譯快取。
+cache="$(go env GOCACHE)"
+if [[ -d "$cache" && ! -w "$cache" ]]; then
+  export GOCACHE="$tools/go-cache"
+fi
 (
   cd frontend
   stamp=node_modules/.starter-lock.sha256
@@ -99,8 +104,32 @@ if [[ "$mode" == --setup || "$mode" == --check ]]; then exit 0; fi
   npm test
 )
 go test -mod=readonly ./...
-CGO_CFLAGS="-mmacosx-version-min=13.0" CGO_LDFLAGS="-mmacosx-version-min=13.0" \
+export CGO_CFLAGS="-mmacosx-version-min=13.0" CGO_LDFLAGS="-mmacosx-version-min=13.0"
+if sysctl kern.osproductversion >/dev/null 2>&1 && sysctl kern.osversion >/dev/null 2>&1; then
   "$wails_cli" build -m -nosyncgomod -s -skipbindings -trimpath
+else
+  # Wails CLI 先讀這兩個 sysctl 值。受限環境下用同一份 Go 程式、資產和版本資料建置。
+  echo '目前環境無法讀取系統版本，改用 Go 和 macOS 內建工具建立同一份桌面程式。'
+  mkdir -p build/bin
+  stage="$(mktemp -d "$root/build/bin/.bundle.XXXXXXXX")"
+  trap 'rm -rf "$stage"' EXIT
+  bundle="$stage/PocketElfStarter.app"
+  contents="$bundle/Contents"
+  mkdir -p "$contents/MacOS" "$contents/Resources"
+  CGO_ENABLED=1 go build -mod=readonly -buildvcs=false -trimpath -tags desktop,production \
+    -ldflags '-w -s' -o "$contents/MacOS/PocketElfStarter" .
+  go run -mod=readonly build/darwin/render.go > "$contents/Info.plist"
+  plutil -lint "$contents/Info.plist"
+  sips -s format icns build/appicon.png --out "$contents/Resources/iconfile.icns" >/dev/null
+  codesign --force --sign - "$bundle"
+  codesign --verify --strict "$bundle"
+  "$contents/MacOS/PocketElfStarter" --check
+  if [[ -e "$app" ]]; then mv "$app" "$stage/previous.app"; fi
+  if ! mv "$bundle" "$app"; then
+    if [[ -e "$stage/previous.app" ]]; then mv "$stage/previous.app" "$app"; fi
+    exit 1
+  fi
+fi
 "$app/Contents/MacOS/PocketElfStarter" --check
 if [[ ! -e "$root/PocketElfStarter.app" && ! -L "$root/PocketElfStarter.app" ]]; then
   ln -s build/bin/PocketElfStarter.app "$root/PocketElfStarter.app"
