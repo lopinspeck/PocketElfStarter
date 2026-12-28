@@ -26,7 +26,8 @@ const api=window.go?.main?.App
 const courses=units.filter(u=>lessons[u.id]?.length)
 const totalSteps=courses.reduce((n,u)=>n+lessons[u.id].length,0)
 const mode=ref('course'), current=ref(units[0]), guide=ref(false), step=ref(0)
-const state=ref({modules:{},issues:{},steps:[]})
+// 等待本機課程與書籤一起載入，避免舊書籤在切換模式後才覆蓋新步驟。
+const state=ref(null)
 const fatal=ref(''),help=ref(false),notice=ref(''),failure=ref(false),info=ref(null),manual=ref('')
 const list=computed(()=>lessons[current.value.id] ?? [])
 const part=computed(()=>list.value[step.value])
@@ -38,7 +39,7 @@ const completedSteps=computed(()=>courses.reduce((n,u)=>n+count(u.id),0))
 const marked=i=>state.value.steps.includes(current.value.id+'-'+(i+1))
 const modulePath=computed(()=>panelPath(current.value))
 const lessonText=computed(()=>stepText(current.value,step.value))
-const saving=ref(false),lastViewed={},finishInput=ref(null)
+const saving=ref(false),finishInput=ref(null)
 function openSlides(event){
   if(!window.runtime?.BrowserOpenURL)return
   event.preventDefault()
@@ -54,13 +55,13 @@ function flash(text,error=false){
   timer=setTimeout(()=>notice.value='',error?6500:3400)
 }
 async function load(){
+  state.value=null
+  fatal.value=''
   try{
     if(!api) throw new Error('請從專案資料夾開啟百寶袋小精靈桌面程式。')
-    state.value=await api.Workspace()
-    for(const [id,n] of Object.entries(state.value.bookmarks||{})){
-      if(lessons[id]?.[n-1])lastViewed[id]=n-1
-    }
-    fatal.value=''
+    const workspace=await api.Workspace()
+    workspace.bookmarks??={}
+    state.value=workspace
   }catch(e){fatal.value=String(e)}
 }
 onMounted(load)
@@ -70,7 +71,7 @@ async function copy(text){
 }
 function rememberLesson(){
   const id=current.value.id
-  lastViewed[id]=step.value
+  state.value.bookmarks[id]=step.value+1
   api.RememberStep(id,step.value+1).catch(e=>flash(String(e),true))
 }
 function copyReader(){
@@ -98,7 +99,8 @@ function openGuide(id,returning=false){
   if(!course)return
   current.value=course;mode.value='course';guide.value=true
   const left=list.value.findIndex((_,j)=>!marked(j))
-  step.value=(returning?lastViewed[id]:null) ?? (left<0?0:left)
+  const saved=state.value.bookmarks[id]-1
+  step.value=returning && list.value[saved] ? saved : Math.max(left,0)
   window.scrollTo(0,0)
 }
 async function returnToLesson(){
@@ -165,6 +167,7 @@ async function mark(control){
     <v-main tag="div" class="starter-body">
   <main class="wrap" :class="{workspace:mode==='dev'}">
     <div v-if="fatal" class="panel error">{{fatal}} <button @click="load">重新讀取</button></div>
+    <p v-else-if="!state" role="status" class="muted">正在讀取課程進度…</p>
     <template v-else-if="!guide">
       <section v-if="mode==='course'" class="hero">
         <div><div class="meta"><CalendarDays/>12 月 29 日（二）<span/><MapPin/>台北場</div>
