@@ -83,6 +83,7 @@ test('銀行第四步和快速開始提供可直接驗證的課程站匯率樣�
   const sample=JSON.parse(readFileSync(new URL('../../'+file,import.meta.url),'utf8'))
   for(const prompt of [stepText(bank,3),supportingText('bq',bank)]){
     assert.ok(prompt.includes(file))
+    assert.ok(prompt.includes('Challenge Validation'))
     assert.ok(prompt.includes('quotes["YYYY-MM-DD"][幣別]'))
   }
   assert.deepEqual(sample.columns,['本行即期買入','本行即期賣出'])

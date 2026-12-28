@@ -6,7 +6,7 @@ import {extras} from './supportPrompts.js'
 // 保留上半場原講義，另外指明在學員版裡的實作位置。
 export const lessons={...morning,todo:todoSteps,line:lineSteps}
 const appleNote='如果是 macOS，請以專案內 Start.sh 的檢查及建置方式取代下文的 Windows 指令，開啟本專案的 Mac 程式。'
-const bankBackup='查價測試請直接用 materials/bank/bot-close.json 模擬課程站回應，格式見「六步驗收與報表規格.md」第四步。先核對 from、through 和 columns，再從 quotes["YYYY-MM-DD"][幣別] 讀取 [本行即期買入, 本行即期賣出]。模擬臺銀要求驗證，確認 2026/12/28 美元均價為 33.0350，12/27 回查到 12/24，12/31 超出備份範圍時保留原值與日期。請實際跑過這份樣本，勿拿它充當連線成功的結果。'
+const bankBackup='查價測試請直接用 materials/bank/bot-close.json 模擬課程站回應，格式見「六步驗收與報表規格.md」第四步。先核對 from、through 和 columns，再從 quotes["YYYY-MM-DD"][幣別] 讀取 [本行即期買入, 本行即期賣出]。請從查價入口測試。若臺銀回應 HTTP 200，網頁標題是 Challenge Validation 且沒有牌告表，應辨識為要求驗證，改查課程站備份。確認 2026/12/28 美元均價為 33.0350，12/27 回查到 12/24，12/31 超出備份範圍時保留原值與日期。請實際跑過這份樣本，勿拿它充當連線成功的結果。'
 export const panelPath=unit=>'modules/'+unit.id+'/Panel.vue'
 export function practiceGuide(key,unit){
   const guides={
