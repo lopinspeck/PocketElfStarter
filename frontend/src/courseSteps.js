@@ -6,6 +6,7 @@ import {extras} from './supportPrompts.js'
 // 保留上半場原講義，另外指明在學員版裡的實作位置。
 export const lessons={...morning,todo:todoSteps,line:lineSteps}
 const appleNote='如果是 macOS，請以專案內 Start.sh 的檢查及建置方式取代下文的 Windows 指令，開啟本專案的 Mac 程式。'
+const bankBackup='查價測試請直接用 materials/bank/bot-close.json 模擬課程站回應，格式見「六步驗收與報表規格.md」第四步。先核對 from、through 和 columns，再從 quotes["YYYY-MM-DD"][幣別] 讀取 [本行即期買入, 本行即期賣出]。模擬臺銀要求驗證，確認 2026/12/28 美元均價為 33.0350，12/27 回查到 12/24，12/31 超出備份範圍時保留原值與日期。請實際跑過這份樣本，勿拿它充當連線成功的結果。'
 export const panelPath=unit=>'modules/'+unit.id+'/Panel.vue'
 export function practiceGuide(key,unit){
   const guides={
@@ -23,7 +24,8 @@ export function practiceGuide(key,unit){
 const target=unit=>`目前的工作目錄就是 PocketElfStarter。不要另建同名專案，請在 ${panelPath(unit)} 接續實作。選「學員開發模式 → ${unit.name}」後，功能要出現在四個工具按鈕下方的區塊。保留課程、其他模組、已完成的功能與資料。`
 export function stepText(unit,i){
   const lesson=lessons[unit.id][i]
-  return lesson.text || [target(unit),appleNote,lesson.prompt,returnHint(unit.name,i+1)].join('\n\n')
+  const backup=unit.id==='bank'&&i===3?bankBackup:''
+  return lesson.text || [target(unit),appleNote,lesson.prompt,backup,returnHint(unit.name,i+1)].filter(Boolean).join('\n\n')
 }
 
 export const sources={
@@ -47,7 +49,7 @@ export function supportingText(key,unit){
     const next = key==='bfix2'?2:key==='bfix3'?3:0
     const confirm = next?returnHint(unit.name,next):
       `請讓我逐步試用，再回到「課程模式 → 實作百寶袋 → ${unit.name}」逐步檢查並自行勾選完成。`
-    return [target(unit),appleNote,shared[key],confirm].join('\n\n')
+    return [target(unit),appleNote,shared[key],key==='bq'?bankBackup:'',confirm].filter(Boolean).join('\n\n')
   }
   return shared[key]
 }

@@ -76,3 +76,18 @@ test('輸入自訂欄位、關鍵字與空白原型的檢查',()=>{
   assert.deepEqual(suggest('記錄工作名稱與到期日',units[2]).fields,['工作名稱','到期日'])
   for(const invalid of [[],['姓名','姓名'],['A'.repeat(25)],['__proto__']]) assert.ok(fieldError(invalid))
 })
+
+test('銀行第四步和快速開始提供可直接驗證的課程站匯率樣本',()=>{
+  const bank=units.find(u=>u.id==='bank')
+  const file='materials/bank/bot-close.json'
+  const sample=JSON.parse(readFileSync(new URL('../../'+file,import.meta.url),'utf8'))
+  for(const prompt of [stepText(bank,3),supportingText('bq',bank)]){
+    assert.ok(prompt.includes(file))
+    assert.ok(prompt.includes('quotes["YYYY-MM-DD"][幣別]'))
+  }
+  assert.deepEqual(sample.columns,['本行即期買入','本行即期賣出'])
+  assert.ok(sample.from<='2026-12-24' && sample.through==='2026-12-28')
+  assert.deepEqual(sample.quotes['2026-12-28'].USD,[32.985,33.085])
+  assert.deepEqual(sample.quotes['2026-12-24'].USD,[32.995,33.095])
+  for(const d of ['25','26','27'])assert.equal(sample.quotes['2026-12-'+d],undefined)
+})
