@@ -2,6 +2,8 @@
 
 第一次上課
 
+已有作業請先看 README.md 的「接續已有實作」，保留原資料夾。
+
 1. 完整解壓縮 ZIP。在 Codex 開啟 PocketElfStarter 那一層。
    這一層會看到 AGENTS.md、frontend、modules 和 materials。
 2. 複製下面這段，貼到 Codex 對話。

@@ -16,7 +16,7 @@ export function practiceGuide(key,unit){
     life:'另開「生活財務長」練習專案，貼上需求並確認後再做手機原型。四項工具繼續留在 PocketElfStarter。',
     sum:'貼到 AI 對話，用三個虛構金額試算公式。可以在 Excel 的 B5 核對。',
     pay:'這是一次性的整表練習。只附上已核對的虛構替換稿和空白清冊。要把功能做進專案，請用「去識別化工具」第 6 步。',
-    open:'貼到 Codex 的 PocketElfStarter 專案，請它開啟原程式，再到「課程模式 → 實作百寶袋 → 待辦事項工具」。',
+    open:'貼到上半場的 PocketElfStarter 專案。先核對總共 30 步，再接著做待辦。',
     maintain:'在 Codex 開啟原本的 PocketElfStarter，核對「學員開發模式 → 待辦事項工具」下方的三筆練習資料。',
   }
   return guides[key] || '貼到 Codex 的 PocketElfStarter 專案。從 '+panelPath(unit)+' 接續，在「學員開發模式 → '+unit.name+'」四個工具按鈕下方試用。'
