@@ -16,7 +16,7 @@ import (
 	"unicode/utf8"
 )
 
-var stepLimits = map[string]int{"bank": 6, "veil": 10, "todo": 6, "line": 4}
+var stepLimits = map[string]int{"bank": 6, "veil": 10, "todo": 6, "line": 8}
 var errModule = errors.New("請選擇百寶袋中的一個實作工具。")
 
 func valid(id string) bool { return stepLimits[id] > 0 }

@@ -2,7 +2,7 @@ export const units = [
   {id:'bank', name:'銀行函證管理', purpose:'六步完成收函、換匯、拆分及匯出', example:'我想登記銀行函證，欄位有公司名稱、銀行名稱、函號、發函日、回函狀態。', fields:['公司名稱','銀行名稱','函號','發函日','回函狀態']},
   {id:'veil', name:'去識別化工具', purpose:'設定替代代碼，檢查分享內容', example:'建立去識別化規則表，欄位有原始欄名、資料類型、取代方式、替代代碼、備註。', fields:['原始欄名','資料類型','取代方式','替代代碼','備註']},
   {id:'todo', name:'待辦事項工具', purpose:'分派工作，追蹤期限與進度', example:'我要一張待辦清單，欄位有工作名稱、負責人、截止日、優先順序、狀態。', fields:['工作名稱','負責人','截止日','優先順序','狀態']},
-  {id:'line', name:'Line@串接', purpose:'模擬訊息，串接同一份待辦', example:'先用模擬訊息測試 Line@，欄位有模擬使用者、收到訊息、指令、回覆內容。', fields:['模擬使用者','收到訊息','指令','回覆內容']},
+  {id:'line', name:'Line@串接', purpose:'模擬待辦操作，傳送提醒給自己', example:'先用模擬訊息測試 Line@，欄位有模擬使用者、收到訊息、指令、回覆內容。', fields:['模擬使用者','收到訊息','指令','回覆內容']},
 ]
 export const courseHome = 'https://slide-1229-production.up.railway.app/'
 export const slides = [

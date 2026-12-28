@@ -32,10 +32,10 @@ func TestStudentProject(t *testing.T) {
 	if _, err = a.CreateModule("../", "越界", []string{"x"}); err == nil {
 		t.Fatal("bad id")
 	}
-	if err = a.MarkStep("line", 5, true); err == nil {
+	if err = a.MarkStep("line", 9, true); err == nil {
 		t.Fatal("bad step")
 	}
-	if err = a.MarkStep("line", 1, true); err != nil {
+	if err = a.MarkStep("line", 8, true); err != nil {
 		t.Fatal(err)
 	}
 	if err = a.SaveRecord("bank", 0, map[string]string{"代號": "00000000", "名稱": "虛構公司"}); err != nil {
@@ -140,10 +140,10 @@ func TestReturnToPromptAfterRebuild(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := a.RememberStep("line", 3); err != nil {
+	if err := a.RememberStep("line", 8); err != nil {
 		t.Fatal(err)
 	}
-	if a.RememberStep("line", 5) == nil || a.RememberStep("unknown", 1) == nil {
+	if a.RememberStep("line", 9) == nil || a.RememberStep("unknown", 1) == nil {
 		t.Fatal("accepted invalid lesson")
 	}
 	if err := a.db.Close(); err != nil {
@@ -154,7 +154,7 @@ func TestReturnToPromptAfterRebuild(t *testing.T) {
 		t.Fatal(err)
 	}
 	state, err := a.Workspace()
-	if err != nil || state.Bookmarks["todo"] != 4 || state.Bookmarks["line"] != 3 || len(state.Steps) != 1 || state.Steps[0] != "bank-2" {
+	if err != nil || state.Bookmarks["todo"] != 4 || state.Bookmarks["line"] != 8 || len(state.Steps) != 1 || state.Steps[0] != "bank-2" {
 		t.Fatalf("bookmark disturbed progress: %+v, %v", state, err)
 	}
 	if err := a.MarkStep("todo", 4, true); err != nil {

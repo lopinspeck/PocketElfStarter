@@ -14,9 +14,9 @@
 .ls-editor input:focus,.ls-editor textarea:focus{border-color:#15805f;box-shadow:0 0 0 3px #16855d12}
 .ls-editor small{float:right;color:#676f88;font-size:13px;font-weight:500}
 .ls-between{display:flex;justify-content:space-between}
-.ls-between button,.ls-webhook{font-size:14px;color:var(--green);gap:4px}
-.ls-between button:hover,.ls-webhook:hover{text-decoration:underline}
-.ls-between svg,.ls-webhook svg,.ls-field svg,.ls-bottom svg,.ls-kind svg,.ls-preview-heading svg{width:17px;height:17px}
+.ls-between button{font-size:14px;color:var(--green);gap:4px}
+.ls-between button:hover{text-decoration:underline}
+.ls-between svg,.ls-field svg,.ls-bottom svg,.ls-kind svg,.ls-preview-heading svg{width:17px;height:17px}
 .ls-steps.v-stepper{flex:none;border-bottom:1px solid var(--line);border-radius:0;background:#fff}
 .ls-steps .v-stepper-header{width:min(460px,93%);box-shadow:none;margin:0 auto;overflow:hidden;padding:8px 0}
 .ls-steps .v-stepper-header .v-divider{margin:0 8px;color:#9eaac4;opacity:.65}
@@ -41,8 +41,6 @@
 .ls-recipient{font-size:14px;color:#484f68;overflow-wrap:anywhere}
 .ls-setup .ls-recipient{margin-top:14px}
 .ls-recipient button{white-space:nowrap}
-.ls-hook{padding-top:14px;border-top:1px solid var(--line);margin-top:15px}
-.ls-hook p{margin:7px 0 0;font-size:14px}
 .ls-key-guide{background:#f4f7fa;border-left:1px solid var(--line)}
 .ls-key-guide p,.ls-setup .ls-editor>p{color:#555e78;line-height:1.65;font-size:14px}
 .ls-guide-item{margin:15px 0;align-items:flex-start;gap:10px}

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {units,agenda,suggest,fieldError,handoff} from './catalog.js'
-import {lessons} from './courseSteps.js'
+import {lessons,stepText,supportingText} from './courseSteps.js'
 import prompts from './shared-prompts.json' with {type:'json'}
 import {readFileSync} from 'node:fs'
 test('銀行六步及去識別化十步使用完整講義提示詞',()=>{
@@ -50,12 +50,26 @@ test('課表保留八堂課，四項工具共用課程進度，下半場實作�
   assert.equal(agenda.length,8)
   assert.deepEqual(Object.keys(lessons),units.map(u=>u.id))
   assert.deepEqual(agenda.filter(r=>r.guide).map(r=>r.guide),['bank','veil'])
-  assert.deepEqual(units.map(u=>lessons[u.id].length),[6,10,6,4])
+  assert.deepEqual(units.map(u=>lessons[u.id].length),[6,10,6,8])
   assert.ok(Object.values(lessons).flat().every(s=>s.title && s.goal && s.checks.length))
   const practice=agenda.filter(r=>r.url)
   assert.deepEqual(practice.map(r=>[r.title,new URL(r.url).hash]),[
     ['待辦事項工具實作','#p1'],['Line@官方帳號實作','#p7']
   ])
+})
+test('學員複製的提示詞指向自己的工具，試用後回到原步驟打勾',()=>{
+  for(const unit of units){
+    const path='modules/'+unit.id+'/Panel.vue'
+    lessons[unit.id].forEach((lesson,i)=>{
+      const text=stepText(unit,i)
+      assert.ok(text.includes('PocketElfStarter') && text.includes(path),lesson.title)
+      assert.ok(text.includes('學員開發模式') && text.includes('四個工具按鈕下方'),lesson.title)
+      assert.ok(text.includes('實作百寶袋 → '+unit.name+' → 第 '+(i+1)+' 步'),lesson.title)
+      assert.ok(text.includes('本步完成'),lesson.title)
+    })
+    const shortcuts={bank:['bq','bfix2','bfix3'],veil:['vq']}
+    for(const key of shortcuts[unit.id]||[])assert.ok(supportingText(key,unit).includes(path),key)
+  }
 })
 test('輸入自訂欄位、關鍵字與空白原型的檢查',()=>{
   assert.deepEqual(suggest('我要欄位：代碼、出差日期和事由。',units[2]).fields,['代碼','出差日期','事由'])

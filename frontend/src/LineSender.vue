@@ -1,6 +1,6 @@
 <script setup>
 import {computed, onMounted, reactive, ref, watch} from 'vue'
-import {CheckCircle2, X, Plus, Trash2, Send, ChevronRight, Smartphone, MessageCircleMore, FileText, ShieldCheck, LoaderCircle, ArrowLeft, Unplug, MessageSquareText, ExternalLink, Check, BookOpen, KeyRound, UserRound, Cable} from 'lucide-vue-next'
+import {CheckCircle2, X, Plus, Trash2, Send, ChevronRight, Smartphone, MessageCircleMore, FileText, ShieldCheck, LoaderCircle, ArrowLeft, Unplug, MessageSquareText, ExternalLink, Check, BookOpen, KeyRound, UserRound} from 'lucide-vue-next'
 import {courseHome} from './catalog.js'
 import './line-sender.css'
 
@@ -29,12 +29,11 @@ const links=computed(()=>card.actions.filter(a=>a.label.trim()||a.url.trim()))
 const valid=computed(()=>isText.value?!!card.text.trim():!!card.title.trim())
 const connectedName=computed(()=>account.value?.name||'LINE 官方帳號')
 const editing=computed(()=>stage.value==='edit')
-const notice=ref('')
+
 async function run(label,action){
   if(busy.value)return
   busy.value=label
   error.value=''
-  notice.value=''
   try{await action()}catch(e){error.value=e?.message||String(e)}
   finally{busy.value=''}
 }
@@ -42,7 +41,6 @@ onMounted(async()=>{
   if(!props.api?.LineAccountStatus)return
   try{
     account.value=await props.api.LineAccountStatus()
-    if(linked.value)open.value=true
   }catch{ /* 仍可手動檢查連線 */ }
 })
 function clearInput(){token.value='';user.value=''}
@@ -51,10 +49,10 @@ function edit(){
   ticket.value=''
   receipt.value=null
   error.value=''
-  notice.value=''
 }
 watch(open,show=>{
   if(!show){
+    finishDraft('cancelled')
     clearInput()
     step.value=1
     edit()
@@ -102,15 +100,44 @@ function send(event){
     receipt.value=await props.api.LineSend(ticket.value)
     ticket.value=''
     stage.value='sent'
+    finishDraft('accepted')
   })
 }
-function testWebhook(){
-  run('webhook',async()=>{notice.value=await props.api.LineCheckWebhook()})
+// 學員模組只交接草稿。收件人、連線資料與發送確認由同一個對話框管理。
+let finish=null
+function finishDraft(status){
+  if(!finish)return
+  finish({status,kind:card.kind})
+  finish=null
 }
+function openSettings(){
+  if(open.value || busy.value)return
+  edit()
+  step.value=1
+  open.value=true
+}
+function openDraft(draft){
+  if(open.value||busy.value)return Promise.reject(new Error('請先關閉目前的發送視窗。'))
+  if(draft?.kind==='text'){
+    card.text=String(draft.text??'')
+  }else if(draft?.kind==='info'){
+    for(const key of ['title','body','kicker','note'])card[key]=String(draft[key]??'')
+    card.fields=(draft.fields||[]).map(({label,value})=>({label:String(label??''),value:String(value??'')}))
+    card.actions=(draft.actions||[]).map(({label,url})=>({label:String(label??''),url:String(url??'')}))
+  }else{
+    return Promise.reject(new Error('請選擇文字卡或資訊卡。'))
+  }
+  card.kind=draft.kind
+  edit()
+  step.value=linked.value?2:1
+  open.value=true
+  return new Promise(resolve=>{finish=resolve})
+}
+defineExpose({openSettings,openDraft,account})
 </script>
 
 <template>
-  <button type="button" class="line-launch" title="Line@ 發送" aria-label="Line@ 發送" aria-haspopup="dialog" @click="open=true">
+  <button type="button" class="line-launch" title="Line@ 發送" aria-label="Line@ 發送" aria-haspopup="dialog" @click="openSettings">
     <MessageCircleMore aria-hidden="true"/>
   </button>
   <v-dialog v-model="open" max-width="960" :persistent="!!busy" aria-labelledby="line-title" class="line-overlay">
@@ -146,10 +173,6 @@ function testWebhook(){
             <span>收件人　{{account.recipient||'尚未取得名稱'}}　{{account.mask}}</span>
             <button :disabled="!!busy" @click="disconnect"><Unplug/>清除連線</button>
           </div>
-          <div v-if="linked" class="ls-hook">
-            <button class="ls-webhook" :disabled="!!busy||changed" @click="testWebhook"><Cable/>測試 Webhook 連線<ChevronRight/></button>
-            <p v-if="notice" role="status">{{notice}}</p>
-          </div>
         </div>
         <aside class="ls-key-guide">
           <h3><BookOpen/>這兩個欄位在哪裡？</h3>
@@ -160,7 +183,7 @@ function testWebhook(){
           <div class="ls-guide-item"><b>2</b><div><strong>Basic settings</strong>
             <p>找到 <em>Your user ID</em>，複製到第二格。這個 ID 決定訊息傳給誰。</p>
           </div></div>
-          <p class="ls-tip">自己收推播不用填 Channel ID 或 Channel secret。</p>
+          <p class="ls-tip">先用自己的 LINE 加這個官方帳號為好友，再傳一則測試訊息。</p>
           <button class="ls-console" @click="openConsole">開啟 LINE Developers<ExternalLink/></button>
         </aside>
       </div>
@@ -254,7 +277,7 @@ function testWebhook(){
       </div>
       <div v-if="error" class="ls-error" role="alert">{{error}}</div>
       <div class="ls-bottom">
-        <span v-if="busy" role="status"><LoaderCircle class="ls-spin"/>{{busy==='send'?'正在發送…':busy==='webhook'?'正在測試 Webhook…':'正在檢查…'}}</span>
+        <span v-if="busy" role="status"><LoaderCircle class="ls-spin"/>{{busy==='send'?'正在發送…':'正在檢查…'}}</span>
         <span v-else-if="step===1"><ShieldCheck/>連線資料只保留到關閉程式</span>
         <template v-if="step===1">
           <button class="ls-primary" :disabled="!!busy||!canCheck" @click="nextStep(2)">{{linked&&!changed?'前往發送測試':'檢查連線並繼續'}}<ChevronRight/></button>
