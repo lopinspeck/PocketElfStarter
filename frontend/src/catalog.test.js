@@ -1,0 +1,64 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {units,agenda,suggest,fieldError,handoff} from './catalog.js'
+import {lessons} from './courseSteps.js'
+import prompts from './shared-prompts.json' with {type:'json'}
+import {readFileSync} from 'node:fs'
+test('銀行六步及去識別化十步使用完整講義提示詞',()=>{
+  assert.equal(Object.keys(prompts).length,26)
+  for (const [unit,code] of [['bank','b'],['veil','v']]) {
+    const handbook=readFileSync(new URL('../../materials/'+unit+'/課程提示詞.txt',import.meta.url),'utf8').replaceAll('\r\n','\n')
+    lessons[unit].forEach((item,i)=>{
+      assert.equal(item.prompt,prompts[code+(i+1)])
+      assert.ok(item.summary && item.prompt.includes('AGENTS.md') && item.prompt.includes('Build.ps1'))
+      assert.ok(handbook.includes(item.prompt))
+    })
+    assert.ok(handbook.includes(prompts[code+'q']))
+  }
+  assert.match(prompts.b2,/只做 Excel 預覽/)
+  assert.match(prompts.b3,/各自獨立匯入/)
+  assert.match(prompts.b4,/臺銀自動帶入/)
+  assert.match(prompts.b5,/3,886,364/)
+  assert.match(prompts.b6,/17 欄/)
+  assert.match(prompts.b6,/25 欄/)
+  for(const k of ['各自獨立匯入','臺銀自動帶入','3,886,364','原平台明細表範本.xlsx','銀行借款明細表'])assert.ok(prompts.bq.includes(k))
+  assert.match(prompts.b6,/56 筆/)
+  for(const [id,need] of Object.entries({
+    b2:['Z999999','B10','D10','分行代碼'],b3:['重新檢查代碼及表頭'],
+    b4:['指定試算日','33.0350','1,651,750','實際牌告日','七個日曆日','人工採用日','驗證頁','課程站備份','downloads/bot-close.json'],
+    b5:['113/02/31','放款日晚於到期日','115/12/15','已過'],
+    b6:['61,916,243','103,434,975','逐幣採用日']
+  }))for(const term of need){
+    assert.ok(prompts[id].includes(term),id+' missing '+term)
+    assert.ok(prompts.bq.includes(term),'bq missing '+term)
+  }
+  assert.ok(prompts.start.includes('臺銀即期收盤_20261228.csv'))
+  assert.ok(prompts.bfix2.includes('Z999999'))
+  assert.match(prompts.pay,/E7:H7/)
+  assert.match(prompts.v10,/舊 .vkey/)
+})
+test('四個獨立模組，教材與提示範例一致',()=>{
+  assert.deepEqual(units.map(u=>u.id),['bank','veil','todo','line'])
+  for(const u of units) {
+    const kit=JSON.parse(readFileSync(new URL('../../materials/'+u.id+'/module.json',import.meta.url),'utf8'))
+    assert.deepEqual(suggest(u.example,u).fields,kit.fields)
+    assert.equal(kit.id,u.id)
+    assert.ok(handoff(u,'測試').includes('modules/'+u.id+'/Panel.vue'))
+  }
+})
+test('課表保留八堂課，四項工具共用課程進度，下半場實作開啟簡報',()=>{
+  assert.equal(agenda.length,8)
+  assert.deepEqual(Object.keys(lessons),units.map(u=>u.id))
+  assert.deepEqual(agenda.filter(r=>r.guide).map(r=>r.guide),['bank','veil'])
+  assert.deepEqual(units.map(u=>lessons[u.id].length),[6,10,6,4])
+  assert.ok(Object.values(lessons).flat().every(s=>s.title && s.goal && s.checks.length))
+  const practice=agenda.filter(r=>r.url)
+  assert.deepEqual(practice.map(r=>[r.title,new URL(r.url).hash]),[
+    ['待辦事項工具實作','#p1'],['Line@官方帳號實作','#p7']
+  ])
+})
+test('輸入自訂欄位、關鍵字與空白原型的檢查',()=>{
+  assert.deepEqual(suggest('我要欄位：代碼、出差日期和事由。',units[2]).fields,['代碼','出差日期','事由'])
+  assert.deepEqual(suggest('記錄工作名稱與到期日',units[2]).fields,['工作名稱','到期日'])
+  for(const invalid of [[],['姓名','姓名'],['A'.repeat(25)],['__proto__']]) assert.ok(fieldError(invalid))
+})

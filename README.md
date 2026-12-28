@@ -1,0 +1,81 @@
+# 百寶袋小精靈　學員開發版
+
+[下載學員專案 ZIP](https://github.com/lopinspeck/PocketElfStarter/releases/download/class-1229/PocketElfStarter.zip)　·　[簡報首頁](https://slide-1229-production.up.railway.app/)　·　[上半場](https://office-ai-1229-taipei.olivename19.chatgpt.site/#/s01-cover)　·　[下半場](https://slide-1229-production.up.railway.app/slide02/)
+
+這份專案有兩種模式。**課程模式**提供簡報、範例、提示詞和進度。**學員開發模式**用來試用你和 Codex 做好的功能。下載後會有一套能執行的桌面程式和完整原始碼，四個實作區留給你在課堂上開發。
+
+## 第一次上課
+
+1. 完整解壓縮。用 Codex 開啟 `PocketElfStarter`，確認同一層有 `AGENTS.md`、`frontend`、`modules` 和 `materials`。上半場已經使用過的學員請沿用原資料夾。
+2. 把下面這段話貼給 Codex，讓它檢查開發環境並開啟程式。
+
+> 請先讀目前資料夾的 AGENTS.md。幫我檢查這份 PocketElfStarter 能否啟動與重新建置。若缺少開發工具，請使用專案附的環境準備腳本。請打開這份程式，告訴我怎麼找到「課程模式 → 實作百寶袋」，保留我的進度，先不要實作任何工具。
+
+3. 在「課程模式 → 實作百寶袋」選一項工具。選步驟，按「查看提示詞」，看過完整內容後按「複製提示詞」，貼回**同一個 Codex 專案**。
+4. 請 Codex 打開更新後的程式。切到「學員開發模式」，選剛才的工具，功能就會出現在四個按鈕下方。
+5. 試用完成，按「回到本步打勾」，核對「完成後檢查」再自行勾選「本步完成」。查看或複製提示詞都不會把進度算成完成。
+
+## 實作百寶袋
+
+| 簡報 | 工具 | 步數 | 你會在學員開發模式做出的功能 |
+| --- | --- | ---: | --- |
+| 上半場 | 銀行函證管理 | 6 | 建案、登記發函、覆核回函、換匯、拆分借款、匯出明細 |
+| 上半場 | 去識別化工具 | 10 | 以虛構的薪資表練習替換、檢查和還原資料 |
+| 下半場 | 待辦事項工具 | 6 | 建立深色清單、分派、設期限、分類、追蹤進度和提醒 |
+| 下半場 | Line@串接 | 4 | 本機模擬對話，新增、查詢、完成同一份待辦及測試提醒 |
+
+四個工具共有 26 步。待辦課程範例使用三筆虛構工作。先跟著第一步新增「整理甲公司回函」，再逐步加上其他欄位。LINE 課程以本機模擬開始，雲端串接放在補充提示詞。未開發的工具會帶你回到對應課程。
+
+去識別化的單次整表練習只用虛構替換稿和空白清冊。要開發可重複使用的整表功能，請用第六步。核對 37 處、13 組代碼、9 個完整地址、7 個公式和 333,000 元，還原時使用同一工具與同一批次的檔案。
+
+## 六家銀行怎麼核對
+
+電子函證使用禾沐精密 C11 到 C16 共六家。Excel 和 PDF 可各自完成收函與覆核。電子六封共 56 筆，另加入紙本 C3 後才是七封 58 筆。
+
+- 先用 C11 的兩份副本測試錯誤分行代碼和對調欄名。兩份均應停止匯入，原始六份回函不受影響。
+- 第四步自動帶入 115/12/28 16:02 的臺銀收盤快照，美元均價 33.0350。這是指定日試算，查核基準日仍為 115/12/31。另可選今日或其他試算日查價。臺銀官網連線受阻時，可在涵蓋日期內讀課程站備份，並保留真實來源和牌告日。手填匯率也要標明來源和採用日。
+- 第五步先判斷借款日期是否有效。按剩餘月份估算，核對存款 61,916,243 元及借款 103,434,975 元。完整驗收條件見 materials/bank 下的「六步驗收與報表規格.md」。
+
+## 接續已有實作
+
+請保留原專案，完整解壓新版到另一個資料夾。備份後，將新版 materials/bank 的課程檔補入原專案同名位置，保留自己調整的回函副本。開啟原專案，用新版「快速開始六步」讓 Codex 盤點舊功能、補強匯入驗證、臺銀查價、逐幣來源與日期、借款日期及底稿。不要以新版空白模組覆蓋原有程式、module.json 或 .local。新版框架讀到舊的四步進度時，會把原本的匯出紀錄對應到第六步。新增的匯率與拆分仍須實作及驗收。
+
+## 下一堂課如何接續
+
+進度與練習紀錄存在 `.local/learning.sqlite`，各模組的程式位於 `modules`。先關閉程式再備份整個專案。下次開啟同一份資料夾即可接著做。
+
+## 需要手動建置時
+
+課程使用 Go、Wails v2、SQLite、Vue 3、Vuetify 和 Vite。重新建置需要 Go 1.27.5 以上、Node.js 22.12 以上（含 npm），第一次要連網下載相依套件。環境準備腳本會優先沿用已有工具，缺少的工具裝在本專案的 `.tools`，不改系統 PATH。修改程式後，先儲存並關閉該份舊視窗，再請 Codex 建置和開啟。
+
+### Windows x64
+
+學員專案 ZIP 已附執行檔，電腦有 WebView2 即可先開啟。從 GitHub 原始碼開始時，請先建置。以下指令依序用於準備工具、檢查和建置後啟動。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Setup.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1 -CheckOnly
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1 -Build
+```
+
+### macOS
+
+請先備妥 Apple 命令列工具。系統缺少時可用 `xcode-select --install` 安裝。使用專案腳本準備 Go、Node.js 和 Wails v2，檢查後建置並啟動。
+
+```sh
+bash Start.sh --setup
+bash Start.sh --check
+bash Start.sh --build
+bash Start.sh
+```
+
+之後只要開啟現有程式，可直接執行 `bash Start.sh`。Mac 版建置在 `build/bin/PocketElfStarter.app`，根目錄有同名捷徑。
+
+## 程式位置
+
+- `frontend/src/App.vue` 管理兩種模式、課表與實作步驟。課程內容在 同目錄的 `courseSteps.js`、`lessons.json`、`shared-prompts.json`、`afternoon.json` 和 `supportPrompts.js`。
+- 每個功能的 `Panel.vue` 都能直接顯示自訂畫面。原有設定檔 `module.json` 可搭配 `frontend/src/Prototype.vue` 使用共用表單。
+- `modules/bank`、`modules/veil`、`modules/todo`、`modules/line` 內的 Panel.vue 是各自的程式入口。可從所在目錄新增元件。
+- `materials` 保存虛構教材、開發任務和起始欄位，與學員實際儲存的資料分開。
+- `main.go` 啟動視窗及選取資料夾。`folder.go` 讀取支援的設定與欄位。`app.go` 管理本機進度和練習紀錄。
+- `AGENTS.md` 提供 Codex 執行時的專案說明與測試方式。
