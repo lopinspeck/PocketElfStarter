@@ -31,21 +31,26 @@ type lineObject = map[string]any
 
 const linePurple = "#5B42BF"
 const lineCourseHome = "https://slide-1229-production.up.railway.app/"
-const lineMascot = "https://raw.githubusercontent.com/lopinspeck/PocketElfStarter/main/frontend/src/assets/sky-engineer.png"
+const lineAssetRoot = "https://raw.githubusercontent.com/lopinspeck/PocketElfStarter/main/frontend/src/assets/"
+const lineMascot = lineAssetRoot + "sky-engineer.png"
+const lineSprout = lineAssetRoot + "orange-sprout.png"
 
 // Keep the course banner inside the bubble, below the editable actions.
 func lineCourseBanner() lineObject {
+	image := func(url string) lineObject {
+		return lineObject{"type": "image", "url": url, "size": "70px", "flex": 0, "aspectMode": "fit", "aspectRatio": "1:1"}
+	}
+	title := lineText("AI 智慧事務所實戰", "md", "#202959", true)
+	subtitle := lineText("台北場　12/29（二）", "xs", "#675872", false)
+	title["align"], subtitle["align"] = "center", "center"
 	return lineObject{
 		"type": "box", "layout": "horizontal", "alignItems": "center", "backgroundColor": "#FCF6ED",
-		"paddingAll": "7px", "paddingStart": "10px", "paddingEnd": "16px", "spacing": "8px",
+		"paddingAll": "7px", "paddingStart": "9px", "paddingEnd": "9px", "spacing": "4px",
 		"action": lineObject{"type": "uri", "label": "AI 智慧事務所實戰", "uri": lineCourseHome},
 		"contents": []lineObject{
-			{"type": "image", "url": lineMascot, "size": "70px", "flex": 0, "aspectMode": "fit", "aspectRatio": "1:1"},
-			{"type": "box", "layout": "vertical", "spacing": "3px", "contents": []lineObject{
-				lineText("AI 智慧事務所實戰", "md", "#202959", true),
-				lineText("哈洛　工程師", "xs", "#706079", false),
-			}},
-			{"type": "text", "text": "›", "flex": 0, "size": "xxl", "color": "#53429D", "weight": "bold"},
+			image(lineMascot),
+			{"type": "box", "layout": "vertical", "spacing": "4px", "contents": []lineObject{title, subtitle}},
+			image(lineSprout),
 		},
 	}
 }

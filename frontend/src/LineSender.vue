@@ -95,7 +95,8 @@ function preview(){
     stage.value='confirm'
   })
 }
-function send(){
+function send(event){
+  if(event.detail>1)return
   if(stage.value!=='confirm'||!ticket.value)return
   run('send',async()=>{
     receipt.value=await props.api.LineSend(ticket.value)
@@ -243,8 +244,8 @@ function testWebhook(){
                 </div>
                 <div class="ls-banner" title="前往簡報首頁">
                   <img src="./assets/sky-engineer.png" alt="天藍小水滴軟體工程師">
-                  <div><strong>AI 智慧事務所實戰</strong><small>哈洛　工程師</small></div>
-                  <ChevronRight/>
+                  <div><strong>AI 智慧事務所實戰</strong><small>台北場　12/29（二）</small></div>
+                  <img src="./assets/orange-sprout.png" alt="橘色小芽">
                 </div>
               </div>
             </div>
