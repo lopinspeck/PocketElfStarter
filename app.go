@@ -22,6 +22,7 @@ var errModule = errors.New("請選擇百寶袋中的一個實作工具。")
 func valid(id string) bool { return stepLimits[id] > 0 }
 
 type App struct {
+	sender  lineSender
 	ctx     context.Context
 	dir     string
 	db      *sql.DB

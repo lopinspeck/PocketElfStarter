@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"embed"
+	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -64,6 +66,16 @@ func main() {
 		return
 	}
 	app := &App{dir: dir}
+	// A local launcher can hand over a single session through a pipe, never through argv.
+	if len(os.Args) == 2 && os.Args[1] == "--line-stdin" {
+		var credentials struct{ Token, User string }
+		if err := json.NewDecoder(io.LimitReader(os.Stdin, 8192)).Decode(&credentials); err != nil {
+			log.Fatal("無法讀取 Line@ 連線資料。")
+		}
+		if _, err := app.LineConnect(credentials.Token, credentials.User); err != nil {
+			log.Fatal(err)
+		}
+	}
 	err = wails.Run(&options.App{
 		Title: "百寶袋小精靈　·　學員開發版", Width: 1420, Height: 935, MinWidth: 945, MinHeight: 650,
 		BackgroundColour: options.NewRGB(247, 248, 253),

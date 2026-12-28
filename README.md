@@ -1,6 +1,6 @@
 # 百寶袋小精靈　學員開發版
 
-[下載學員專案 ZIP](https://github.com/lopinspeck/PocketElfStarter/releases/download/class-1229/PocketElfStarter.zip)　·　[簡報首頁](https://slide-1229-production.up.railway.app/)　·　[上半場](https://office-ai-1229-taipei.olivename19.chatgpt.site/#/s01-cover)　·　[下半場](https://slide-1229-production.up.railway.app/slide02/)
+[下載學員專案 ZIP](https://github.com/lopinspeck/PocketElfStarter/releases/latest/download/PocketElfStarter.zip)　·　[簡報首頁](https://slide-1229-production.up.railway.app/)　·　[上半場](https://office-ai-1229-taipei.olivename19.chatgpt.site/#/s01-cover)　·　[下半場](https://slide-1229-production.up.railway.app/slide02/)
 
 這份專案有兩種模式。**課程模式**提供簡報、範例、提示詞和進度。**學員開發模式**用來試用你和 Codex 做好的功能。下載後會有一套能執行的桌面程式和完整原始碼，四個實作區留給你在課堂上開發。
 
@@ -14,6 +14,17 @@
 3. 在「課程模式 → 實作百寶袋」選一項工具。選步驟，按「查看提示詞」，看過完整內容後按「複製提示詞」，貼回**同一個 Codex 專案**。
 4. 請 Codex 打開更新後的程式。切到「學員開發模式」，選剛才的工具，功能就會出現在四個按鈕下方。
 5. 試用完成，按「回到本步打勾」，核對「完成後檢查」再自行勾選「本步完成」。查看或複製提示詞都不會把進度算成完成。
+
+## 傳一則 LINE 給自己
+
+程式右上角「本機練習」下方會顯示版本號。按旁邊的綠色對話泡泡，打開「Line@ 發送」。
+
+1. **設定**　到 LINE Developers 選擇自己的 Messaging API 頻道。在「Messaging API」取得 Channel access token，在「Basic settings」取得 Your user ID。貼入兩格，按「檢查連線並繼續」。請先用手機加該官方帳號為好友。
+2. **發送測試**　核對收件人，選文字卡或資訊卡。可修改文字、欄位與連結，右側會同步預覽。按「預覽發送」檢查格式，最後按「確認發送」才會真的傳出。
+
+推播給自己只用上面兩個欄位。若要接收手機傳進來的訊息，需另外設定 Webhook。可回「設定」測試既有網址。連線資料只留在這次程式的記憶體，按「中斷連線」或關閉程式就會清除。
+
+課程中的「Line@串接」使用本機模擬。上課時可以獨立開發，不需要連接真實帳號。
 
 ## 實作百寶袋
 

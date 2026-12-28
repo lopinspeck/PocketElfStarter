@@ -1,10 +1,14 @@
 <script setup>
 import {computed,ref,onMounted,nextTick} from 'vue'
-import {PanelsTopLeft,ArrowRight,ArrowLeft,ChevronRight,Check,ClipboardCopy,CalendarDays,MapPin,BookMarked,BookOpen,GraduationCap,Sun,Sunset,CircleHelp,CheckCircle2,ExternalLink} from 'lucide-vue-next'
+import {PanelsTopLeft,ArrowRight,House,ChevronRight,Check,ClipboardCopy,CalendarDays,MapPin,BookMarked,BookOpen,GraduationCap,Sun,Sunset,CircleHelp,CheckCircle2,ExternalLink} from 'lucide-vue-next'
 import {units,agenda,slides,courseHome} from './catalog.js'
 import {lessons,stepText,sources,resources,supporting as promptNames,supportingText} from './courseSteps.js'
 import {todoPreview} from './todo-example/preview.js'
 import './todo-example/preview.css'
+import LineSender from './LineSender.vue'
+import {version} from '../package.json'
+const [major,month,dayCode]=version.split('.')
+const releaseTag='v'+major+'.'+month.padStart(2,'0')+'.'+dayCode.padStart(5,'0')
 import BankPanel from '../../modules/bank/Panel.vue'
 import VeilPanel from '../../modules/veil/Panel.vue'
 import TodoPanel from '../../modules/todo/Panel.vue'
@@ -70,6 +74,17 @@ function change(m){
   if(guide.value&&m==='dev')rememberLesson()
   mode.value=m;guide.value=false;window.scrollTo(0,0)
 }
+const courseHeading=ref(null),stepList=ref(null)
+async function showTools(){
+  change('course')
+  await nextTick()
+  courseHeading.value?.scrollIntoView({block:'start'})
+  courseHeading.value?.focus({preventScroll:true})
+}
+function showSteps(){
+  window.scrollTo(0,0)
+  stepList.value?.querySelector('.here')?.focus({preventScroll:true})
+}
 function openGuide(id,returning=false){
   const course=courses.find(u=>u.id===id)
   if(!course)return
@@ -100,14 +115,46 @@ async function mark(control){
 </script>
 
 <template>
-  <header class="top"><div class="wrap topin">
-    <button class="brand" @click="change('course')"><span class="brand-icon"/><strong>百寶袋小精靈</strong></button>
-    <nav aria-label="切換模式">
-      <button :class="{active:mode==='course'}" @click="change('course')"><GraduationCap/>課程模式</button>
-      <button :class="{active:mode==='dev'}" @click="change('dev')"><PanelsTopLeft/>學員開發模式</button>
-    </nav>
-    <div class="utilities"><span><i/>本機練習</span><button class="quiet" aria-label="使用說明" title="使用說明" @click="help=true"><CircleHelp/></button></div>
-  </div></header>
+  <v-layout class="starter-layout">
+    <v-app-bar class="starter-bar" flat height="66" extension-height="39">
+      <div class="wrap topin">
+        <button class="brand" @click="change('course')"><span class="brand-icon"/><strong>百寶袋小精靈</strong></button>
+        <nav class="modes" aria-label="切換模式">
+          <button :aria-pressed="mode==='course'" @click="change('course')"><GraduationCap/>課程模式</button>
+          <button :aria-pressed="mode==='dev'" @click="change('dev')"><PanelsTopLeft/>學員開發模式</button>
+        </nav>
+        <div class="utilities">
+          <span class="local-only">
+            <span><i aria-hidden="true"/>本機練習</span>
+            <small aria-label="版本">{{releaseTag}}</small>
+          </span>
+          <LineSender :api="api"/>
+          <button class="quiet" aria-label="使用說明" title="使用說明" @click="help=true"><CircleHelp/></button>
+        </div>
+      </div>
+      <template #extension>
+        <div class="crumb-row">
+          <v-breadcrumbs class="wrap crumbs" density="compact" aria-label="目前位置">
+            <v-breadcrumbs-item><button aria-label="回到首頁" title="回到首頁" @click="change('course')"><House/></button></v-breadcrumbs-item>
+            <v-breadcrumbs-divider><ChevronRight/></v-breadcrumbs-divider>
+            <v-breadcrumbs-item>
+              <button v-if="mode==='course'" @click="change('course')">課程模式</button>
+              <button v-else @click="change('dev')">學員開發模式</button>
+            </v-breadcrumbs-item>
+            <v-breadcrumbs-divider><ChevronRight/></v-breadcrumbs-divider>
+            <template v-if="guide">
+              <v-breadcrumbs-item><button class="back" @click="showTools">實作百寶袋</button></v-breadcrumbs-item>
+              <v-breadcrumbs-divider><ChevronRight/></v-breadcrumbs-divider>
+              <v-breadcrumbs-item><button @click="showSteps">{{current.name}}</button></v-breadcrumbs-item>
+              <v-breadcrumbs-divider><ChevronRight/></v-breadcrumbs-divider>
+              <v-breadcrumbs-item aria-current="page">第 {{step+1}} 步　{{part.title}}</v-breadcrumbs-item>
+            </template>
+            <v-breadcrumbs-item v-else aria-current="page">{{mode==='course'?'實作百寶袋':current.name}}</v-breadcrumbs-item>
+          </v-breadcrumbs>
+        </div>
+      </template>
+    </v-app-bar>
+    <v-main tag="div" class="starter-body">
   <main class="wrap" :class="{workspace:mode==='dev'}">
     <div v-if="fatal" class="panel error">{{fatal}} <button @click="load">重新讀取</button></div>
     <template v-else-if="!guide">
@@ -122,7 +169,7 @@ async function mark(control){
       </section>
       <template v-if="mode==='course'">
         <div class="heading">
-          <h2>實作百寶袋</h2>
+          <h2 ref="courseHeading" tabindex="-1" class="course-heading">實作百寶袋</h2>
           <span class="count"><CheckCircle2/>已完成 {{completedSteps}} / {{totalSteps}} 步</span>
         </div>
         <div class="cards course-cards" aria-label="實作百寶袋">
@@ -174,10 +221,9 @@ async function mark(control){
       </template>
     </template>
     <template v-else>
-      <button class="link back" @click="change('course')"><ArrowLeft/>課程模式　／　實作百寶袋</button>
       <div class="heading guide-title"><h1>{{current.name}}</h1><button class="primary" @click="change('dev')">前往學員開發模式<ArrowRight/></button></div>
       <div class="lesson">
-        <section class="panel steps">
+        <section class="panel steps" ref="stepList">
           <div class="row"><h3>實作步驟</h3><span class="muted">{{count(current.id)}} / {{list.length}}</span></div>
           <button v-for="(l,j) in list" :key="j" :class="{here:step===j}" @click="step=j">
             <i :class="{checked:marked(j)}"><Check v-if="marked(j)"/><template v-else>{{j+1}}</template></i>{{l.title}}
@@ -205,8 +251,10 @@ async function mark(control){
         </section>
       </div>
     </template>
-    <footer v-if="mode==='course'">百寶袋小精靈　學員開發版　<span>請使用虛構資料，勿填入真實個資或金鑰。</span></footer>
+    <footer v-if="mode==='course'">百寶袋小精靈　學員開發版　<span>課程練習請使用虛構資料，勿在提示詞中填入個資或金鑰。</span></footer>
   </main>
+    </v-main>
+  </v-layout>
   <v-dialog v-model="help" max-width="580"><div class="dialog">
     <h2>用 Codex 接著開發</h2>
     <p>先將 ZIP 完整解壓縮。用 Codex 開啟含 AGENTS.md、modules 和 materials 的那一層資料夾。</p>
@@ -217,6 +265,7 @@ async function mark(control){
     </div>
     <h3>課程模式</h3><p>在「實作百寶袋」選一項工具和步驟，按「查看提示詞」，讀完後按「複製提示詞」，貼回同一個 Codex 專案。確認結果後再勾選「本步完成」。</p>
     <h3>學員開發模式</h3><p>四個按鈕下方顯示自己開發的功能。還沒動工時，按「前往實作百寶袋看提示詞」就會開啟這項工具的課程。</p>
+    <h3>Line@ 發送</h3><p>按右上角綠色對話泡泡，輸入自己的 Channel access token 和 Your user ID。選文字卡或資訊卡，確認內容後再發送。這是獨立的測試工具，學員區的 Line@ 串接練習仍在本機進行。</p>
     <button class="primary" @click="help=false">知道了</button>
   </div></v-dialog>
   <v-dialog :model-value="!!reference" @update:model-value="reference=''" max-width="820">
