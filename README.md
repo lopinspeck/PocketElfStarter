@@ -57,11 +57,13 @@
 
 ## 接續已有實作
 
-查看「課程模式 → 實作百寶袋」的總步數。有 30 步、Line@ 串接有 8 步，且去識別化第 10 步是「驗收百人清冊」，就沿用這份專案。
+請沿用上半場的專案。比對程式右上角「本機練習」下方的版本和[簡報首頁「實作教材」](https://slide-1229-production.up.railway.app/#materials)旁的版本。兩場共用版有 30 步，Line@ 串接有 8 步，去識別化第 10 步是「驗收百人清冊」。
 
-如果已有 30 步但仍是三人版，請保留原專案，下載最新學員 ZIP，依下半場第 26 頁提示詞合併課程和教材。若原有工具匯入時出現「第 3 列缺少姓名」，請用去識別化工具的「舊版修正」提示詞。也可以把新版 `materials/veil` 的百人教材補到原專案，將 [舊版修正提示詞](materials/veil/舊版修正提示詞.txt) 貼給原專案的 Codex，保留自己的程式、練習檔和進度。
+若是上半場獨立版（16 或 26 步）、共用版較舊或缺少百人教材，請先儲存作業並關閉程式。
 
-若只有 16 或 26 步，請先儲存並關閉程式。將[新版學員專案 ZIP](https://github.com/lopinspeck/PocketElfStarter/releases/latest/download/PocketElfStarter.zip) 放在原專案內，和 `AGENTS.md` 同一層，保留壓縮檔。開啟[下半場第 26 頁](https://slide-1229-production.up.railway.app/slide02/#todo)，把「請 AI 打開上半場用的程式」貼到原專案的 Codex。請它先備份再合併更新。重開後，確認原有的功能和進度還在。
+1. [下載最新版學員專案](https://github.com/lopinspeck/PocketElfStarter/releases/latest/download/PocketElfStarter.zip)，把 `PocketElfStarter.zip` 放在原專案的 `AGENTS.md` 旁，保留壓縮檔。
+2. 開啟[下半場第 26 頁](https://slide-1229-production.up.railway.app/slide02/#todo)，把「請 AI 打開上半場用的程式」貼給原專案的 Codex，請它先備份再合併。
+3. 重開後核對版本、作業和已勾選的步驟。原有的去識別化工具若出現「第 3 列缺少姓名」，把[舊版修正提示詞](materials/veil/舊版修正提示詞.txt)貼給同一個專案的 Codex。
 
 如果要接續銀行函證的舊版實作，將新版 materials/bank 的課程檔補入原專案同名位置，保留自己調整的回函副本。開啟原專案，用新版「快速開始六步」讓 Codex 盤點舊功能、補強匯入驗證、臺銀查價、逐幣來源與日期、借款日期及底稿。不要以新版空白模組覆蓋原有程式、module.json 或 .local。新版框架讀到舊的四步進度時，會把原本的匯出紀錄對應到第六步。新增的匯率與拆分仍須實作及驗收。
 

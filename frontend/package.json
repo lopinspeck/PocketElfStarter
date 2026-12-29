@@ -1,7 +1,7 @@
 {
   "name": "pocketelf-starter",
   "private": true,
-  "version": "0.12.29003",
+  "version": "0.12.29004",
   "type": "module",
   "scripts": {
     "build": "vite build",

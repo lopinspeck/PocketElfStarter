@@ -6,9 +6,7 @@ import {lessons,stepText,panelPath,practiceGuide,sources,resources,supporting as
 import {todoPreview} from './todo-example/preview.js'
 import './todo-example/preview.css'
 import LineSender from './LineSender.vue'
-import {version} from '../package.json'
-const [major,month,dayCode]=version.split('.')
-const releaseTag='v'+major+'.'+month.padStart(2,'0')+'.'+dayCode.padStart(5,'0')
+import {releaseTag} from './release.js'
 import BankPanel from '../../modules/bank/Panel.vue'
 import VeilPanel from '../../modules/veil/Panel.vue'
 import TodoPanel from '../../modules/todo/Panel.vue'
