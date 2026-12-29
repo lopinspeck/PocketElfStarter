@@ -33,16 +33,16 @@ export function stepText(unit,i){
 }
 
 export const sources={
-  bank:['上半場 P53、59','上半場 P54、60','上半場 P55、61','上半場 P56、62','上半場 P57、63','上半場 P58、64'],
-  veil:Array(10).fill('上半場 P71–78 課後實作'),
+  bank:['上半場 P54、60','上半場 P55、61','上半場 P56、62','上半場 P57、63','上半場 P58、64','上半場 P59、65'],
+  veil:Array(10).fill('上半場 P72–79 課後實作'),
   todo:[32,34,35,37,38,39].map(n=>'下半場 P'+n),
   line:['44','45–46','47–48','49–50','51–64','65','66','67–69'].map(n=>'下半場 P'+n)
 }
 export const supporting={
-  start:'上半場 P40　課前環境檢查',schedule:'上半場 P46　排程預演',
-  brief:'上半場 P50　釐清需求',life:'上半場 P51　生活財務長原型',
-  sum:'上半場 P68　虛構金額試算',pay:'上半場 P76　整理虛構薪資',
-  bq:'P52　快速開始六步',bfix2:'P54　修正 Excel 選檔',bfix3:'P55　修正獨立匯入與配對',
+  start:'上半場 P41　課前環境檢查',schedule:'上半場 P47　排程預演',
+  brief:'上半場 P51　釐清需求',life:'上半場 P52　生活財務長原型',
+  sum:'上半場 P69　虛構金額試算',pay:'上半場 P77　整理虛構薪資',
+  bq:'P53　快速開始六步',bfix2:'P55　修正 Excel 選檔',bfix3:'P56　修正獨立匯入與配對',
   vq:'十步合併版',vfix:'舊版修正｜匯入不同版面',open:'P26　打開原專案',maintain:'P41　核對待辦清單'
 }
 export const resources={bank:['bq','bfix2','bfix3'],veil:['vq','vfix','sum','pay'],todo:['open','maintain'],line:[]}
