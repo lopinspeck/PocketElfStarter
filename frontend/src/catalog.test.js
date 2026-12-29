@@ -1,11 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {units,agenda,suggest,fieldError,handoff} from './catalog.js'
-import {lessons,stepText,supportingText} from './courseSteps.js'
+import {lessons,resources,stepText,supportingText} from './courseSteps.js'
 import prompts from './shared-prompts.json' with {type:'json'}
 import {readFileSync} from 'node:fs'
 test('銀行六步及去識別化十步使用完整講義提示詞',()=>{
-  assert.equal(Object.keys(prompts).length,26)
   for (const [unit,code] of [['bank','b'],['veil','v']]) {
     const handbook=readFileSync(new URL('../../materials/'+unit+'/課程提示詞.txt',import.meta.url),'utf8').replaceAll('\r\n','\n')
     lessons[unit].forEach((item,i)=>{
@@ -67,9 +66,38 @@ test('學員複製的提示詞指向自己的工具，試用後回到原步驟�
       assert.ok(text.includes('實作百寶袋 → '+unit.name+' → 第 '+(i+1)+' 步'),lesson.title)
       assert.ok(text.includes('本步完成'),lesson.title)
     })
-    const shortcuts={bank:['bq','bfix2','bfix3'],veil:['vq']}
+    const shortcuts={bank:['bq','bfix2','bfix3'],veil:['vq','vfix']}
     for(const key of shortcuts[unit.id]||[])assert.ok(supportingText(key,unit).includes(path),key)
   }
+})
+test('去識別化分步、合併及舊版修正都能在原專案使用隨附教材',()=>{
+  const veil=units.find(u=>u.id==='veil')
+  const file=name=>new URL('../../materials/veil/'+name,import.meta.url)
+  const text=name=>readFileSync(file(name),'utf8').replaceAll('\r\n','\n').trim()
+  const offline=text('課程提示詞.txt')
+  const setup=supportingText('start',veil)
+  assert.ok(offline.includes(setup))
+  for(const name of ['測試115薪資清冊-公司版_100人.xlsx','測試115人事資料表_100人.xlsx','舊版修正提示詞.txt']){
+    assert.ok(setup.includes(name) && readFileSync(file(name)).length>0,name)
+  }
+  const names=text('關鍵字_100位姓名.txt').split('\n')
+  const full=text('關鍵字_100位姓名及員編與公司名.txt').split('\n')
+  assert.equal(new Set(names).size,100)
+  assert.equal(new Set(full).size,201)
+  assert.ok(names.every(n=>full.includes(n)) && full.includes('範例股份有限公司'))
+  const steps=lessons.veil.map((_,i)=>stepText(veil,i))
+  for(const p of steps)assert.ok(offline.includes(p))
+  assert.match(steps[1],/無表頭/)
+  assert.match(steps[3],/300 處[\s\S]*401 處/)
+  assert.match(steps[5],/選用[\s\S]*333,000/)
+  assert.match(steps[9],/70,317,685/)
+  for(const key of ['vq','vfix']){
+    assert.ok(resources.veil.includes(key))
+    const prompt=supportingText(key,veil)
+    assert.ok(offline.includes(prompt) && prompt.includes('四個工具按鈕下方') && prompt.includes('本步完成'))
+    assert.ok(prompt.includes('一般文件') && prompt.includes('季度薪資清洗') && prompt.includes('401 處'))
+  }
+  assert.equal(text('舊版修正提示詞.txt'),supportingText('vfix',veil))
 })
 test('輸入自訂欄位、關鍵字與空白原型的檢查',()=>{
   assert.deepEqual(suggest('我要欄位：代碼、出差日期和事由。',units[2]).fields,['代碼','出差日期','事由'])

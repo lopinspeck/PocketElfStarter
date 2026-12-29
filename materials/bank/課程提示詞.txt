@@ -1,13 +1,16 @@
 ﻿銀行函證六步實作｜在 Codex 開啟 PocketElfStarter，貼上要做的一段。
 
 【課前檢查】
-我已經把百寶袋學員開發版完整解壓縮。請在目前資料夾或裡面的 PocketElfStarter 找到 AGENTS.md、Build.ps1、frontend、materials 與 modules。先讀 AGENTS.md。
+請在我原本的 PocketElfStarter 專案做課前檢查，先讀同一層的 AGENTS.md。若開啟外層資料夾，請進入已有的 PocketElfStarter。保留程式、教材、.local 裡的資料和進度，這一步只檢查與啟動，不實作功能。
 
-請先做上課前檢查，這一步不新增功能。確認 modules/bank、modules/veil 各有 Panel.vue，兩個對應的 materials 資料夾各有開發任務.md 和 module.json。銀行要有電子函證清洗規則.md，以及六家銀行回函練習下 C11 至 C16 成對的六份 Excel 與六份 PDF。另確認 materials/bank 下有 六步驗收與報表規格.md、臺銀即期收盤_20261228.csv、課堂匯率.csv、攤還示例.csv、原平台明細表範本.xlsx。紙本回函練習應有空白銀行函證.docx、套版說明.md、紙本回函_合作金庫銀行松山分行_範例.png。薪資要有 114年第一季薪資表.xlsx 和 薪資印領清冊空白.xlsx。
+確認「課程模式 → 實作百寶袋」有四個工具，共 30 步。銀行函證管理 6 步、去識別化工具 10 步、待辦事項工具 6 步、Line@串接 8 步。逐一確認 modules/bank/Panel.vue、modules/veil/Panel.vue、modules/todo/Panel.vue、modules/line/Panel.vue，以及對應 materials 資料夾的開發任務.md 和 module.json。未開發時，學員開發模式可以只顯示前往課程的引導。
 
-在專案根目錄執行 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1 -CheckOnly。確認 Go 1.27.5 以上、Node.js 22.12 以上和 npm，若缺工具或檔案，列出缺項及處理方式，不改我的系統設定。提醒我首次建置可能需要下載相依套件。
+銀行要有電子函證清洗規則.md，以及六家銀行回函練習下 C11 至 C16 成對的六份 Excel 與六份 PDF。另確認 materials/bank 下有 六步驗收與報表規格.md、臺銀即期收盤_20261228.csv、課堂匯率.csv、bot-close.json、攤還示例.csv、原平台明細表範本.xlsx。紙本回函練習應有空白銀行函證.docx、套版說明.md、紙本回函_合作金庫銀行松山分行_範例.png。
+去識別化請核對 materials/veil/ 下的「測試115薪資清冊-公司版_100人.xlsx」「測試115人事資料表_100人.xlsx」「關鍵字_100位姓名.txt」「關鍵字_100位姓名及員編與公司名.txt」「舊版修正提示詞.txt」。季度選做另有「114年第一季薪資表.xlsx」與「薪資印領清冊空白.xlsx」。確認待辦與 Line@ 的範例任務.csv，以及 Line@ 的模擬訊息.json 和提醒測試.csv。只檢查教材，無須連線、權杖或真實資料。
 
-已有 PocketElfStarter.exe 就開啟這一份，若已執行就沿用。請分開回答「能否開課程」與「能否重新建置」。保留兩種模式、其他模組和學習進度，告訴我怎麼進入課程模式。
+依 AGENTS.md 選用所在系統的指令。Windows 用 Build.ps1 -CheckOnly 檢查，以 Start.ps1 啟動。macOS 用 bash Start.sh --check 檢查，以 bash Start.sh 啟動。檢查 Go 1.27.5 以上、Node.js 22.12 以上和 npm。已有這份程式的視窗就沿用。缺少項目請明列並說明如何補齊，不變更系統設定。首次建置可能需要下載套件。
+
+請分別回報「能否開啟課程」與「能否重新建置」，並帶我找到「課程模式 → 實作百寶袋」。若只有 16 或 26 步，或去識別化缺少百人教材，請先告訴我缺了什麼，依 README.md 的「接續已有實作」保留原專案和作業。
 
 【快速開始六步，已有四步或六步版也能接續】
 請在同一份百寶袋依序完成銀行函證六步。若原專案已有四步或六步版，先盤點完成項目，先備份並保留原模組、案件、附件及覆核歷程。開放新增公司、案件及銀行分行，恢復回函進度圓環與三類待辦，補上紙本 Word 套版、本機 OCR 及人工校正。移除只准 Excel 先匯入的限制，補上代碼表頭檢查、指定日臺銀自動查價、逐幣來源與日期、借款日期檢查及匯出驗收。每步測試通過再接續，最後一次建置完整版本。
